@@ -6,6 +6,6 @@ router.get('/all', studentController.getAllStudents);
 router.post('/find', studentController.find_one);
 router.post('/compare', compareStudents);
 router.put('/update/:id', studentController.updateStudentFromDatabase);
-
+router.post('/generate-excel', studentController.generateExcelReport);
 
 module.exports = router;

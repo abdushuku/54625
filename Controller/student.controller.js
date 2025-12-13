@@ -1,5 +1,5 @@
 const db = require('../Model/db');
-
+const exceljs = require('exceljs');
 async function AllStudents() {
     try {
         const response = await db.query('SELECT * FROM students');
@@ -39,7 +39,7 @@ const find_one = async (req, res) => {
 const updateStudentFromDatabase = async (req, res) => {
     try {
         const { id } = req.params;
-        const {student_id} = req.body;
+        const { student_id } = req.body;
         const updatedStudent = await db.query(
             'UPDATE students SET student_id = $1 WHERE id = $2 RETURNING *',
             [student_id, id]
@@ -52,11 +52,40 @@ const updateStudentFromDatabase = async (req, res) => {
 }
 
 
+const generateExcelReport = async (req, res) => {
+    try {
+        const { students } = req.body;
+        const workbook = new exceljs.Workbook();
+        const worksheet = workbook.addWorksheet('Students');
 
+        const headerRow = worksheet.addRow(['Ism Familiya']);
+        headerRow.font = { bold: true, size: 14,  };
+        headerRow.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FF1F4E78' }, // ko‘k rang
+        };
+        headerRow.alignment = { horizontal: 'center' };
+        headerRow.height = 20;
+        students.forEach(s => {
+      const row = worksheet.addRow([
+        `${s.first_name} ${s.last_name}`,
+      ]);
+    })
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    res.setHeader('Content-Disposition', 'attachment; filename=students.xlsx')
+    } catch (error) {
 
+    }
+
+}
 
 module.exports = {
     getAllStudents,
     find_one,
-    updateStudentFromDatabase
+    updateStudentFromDatabase,
+    generateExcelReport
 }
