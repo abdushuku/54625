@@ -10,7 +10,7 @@ const PORT = process.env.PORT;
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use('/students', studentRoutes);
-app.use(cors());
+app.use(cors({ origin: '*' }))
 
 app.get('/', (req, res) => {
     res.send('Hello World!');
